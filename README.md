@@ -105,5 +105,4 @@ Also assumed: 3,000 members, ages 1-64, random plan, gender and relationship,
 gamma-distributed claim costs and payment delays, and a $50,000 high-cost claimant threshold.
 Age, gender and plan do not affect claims, so do not draw conclusions from those splits.
 
-## 👤 Author
-Your Name · GitHub: @YOUR_USERNAME · LinkedIn: your-profile
+
