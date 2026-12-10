@@ -1,0 +1,24 @@
+Total Paid = SUM ( fact_claims[paid_amount] )
+Member Months = COUNTROWS ( fact_enrollment )
+PMPM = DIVIDE ( [Total Paid], [Member Months] )
+PMPM PY = CALCULATE ( [PMPM], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+PMPM Change = IF ( NOT ISBLANK ( [PMPM PY] ), [PMPM] - [PMPM PY] )
+PMPM Trend % = DIVIDE ( [PMPM Change], [PMPM PY] )
+Claim Count = COUNTROWS ( fact_claims )
+Claims per 1000 = DIVIDE ( [Claim Count], [Member Months] ) * 12000
+Cost per Claim = DIVIDE ( [Total Paid], [Claim Count] )
+Cost per Claim PY = CALCULATE ( [Cost per Claim], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+Claims per Member Month = DIVIDE ( [Claim Count], [Member Months] )
+Claims per MM PY = CALCULATE ( [Claims per Member Month], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+
+-- Use with category on rows; the two effects add up to PMPM Change
+Utilization Effect =
+SUMX ( VALUES ( dim_category[category] ),
+    ( [Claims per Member Month] - [Claims per MM PY] ) * [Cost per Claim PY] )
+
+Unit Cost Effect =
+SUMX ( VALUES ( dim_category[category] ),
+    ( [Cost per Claim] - [Cost per Claim PY] ) * [Claims per Member Month] )
+
+High Cost Claimants =
+COUNTROWS ( FILTER ( VALUES ( fact_claims[member_id] ), [Total Paid] >= 50000 ) )
